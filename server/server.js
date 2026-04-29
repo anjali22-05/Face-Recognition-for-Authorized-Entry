@@ -5,6 +5,8 @@ const cors = require('cors');
 
 const employeeRoutes = require('./routes/employees');
 const attendanceRoutes = require('./routes/attendance');
+const emailAuthRoutes = require('./routes/emailAuth');
+
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -16,6 +18,7 @@ app.use(express.json({ limit: '10mb' })); // For base64 / large descriptors if n
 // Routes
 app.use('/api/employees', employeeRoutes);
 app.use('/api/attendance', attendanceRoutes);
+app.use('/api/email', emailAuthRoutes);
 
 // MongoDB connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/attendance-system';
