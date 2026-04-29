@@ -160,7 +160,7 @@ export default function Attendance() {
   };
 
   return (
-    <Box sx={{ maxWidth: 650, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 650, mx: 'auto', width: '80%' }}>
       <Card>
         <Box sx={{ height: 4, background: 'linear-gradient(90deg, #10b981, #06b6d4)' }} />
         
@@ -276,11 +276,18 @@ export default function Attendance() {
             onClick={handleRecognize}
             fullWidth
             variant="contained"
-            color="secondary"
             size="large"
             disabled={isProcessing || !modelsLoaded || !faceMatcher || !!errorMsg}
             startIcon={isProcessing ? <CircularProgress size={20} color="inherit" /> : <FingerprintIcon />}
-            sx={{ py: 1.8, fontSize: '1.2rem', letterSpacing: 1 }}
+            sx={{ 
+              py: 1.8, 
+              fontSize: '1.2rem', 
+              letterSpacing: 1,
+              background: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #059669 0%, #0891b2 100%)',
+              }
+            }}
           >
             {isProcessing ? 'Analyzing...' : 'Authenticate'}
           </Button>

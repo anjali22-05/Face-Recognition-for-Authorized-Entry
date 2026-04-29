@@ -2,15 +2,14 @@ import React, { useRef, useState, useEffect } from 'react';
 import * as faceapi from 'face-api.js';
 import { registerEmployee } from '../api';
 import toast from 'react-hot-toast';
-import { 
-  Box, 
-  Card, 
-  CardContent, 
-  Typography, 
-  TextField, 
-  Button, 
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  TextField,
+  Button,
   CircularProgress,
-  Stack,
   Alert
 } from '@mui/material';
 import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
@@ -19,7 +18,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
 export default function Register() {
   const videoRef = useRef();
-  const[roll_no,setRoll_no]=useState('');
+  const [roll_no, setRoll_no] = useState('');
   const [name, setName] = useState('');
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -47,7 +46,7 @@ export default function Register() {
     navigator.mediaDevices
       .getUserMedia({ video: { width: 640, height: 480 } })
       .then((currentStream) => {
-        if(videoRef.current) videoRef.current.srcObject = currentStream;
+        if (videoRef.current) videoRef.current.srcObject = currentStream;
       })
       .catch((err) => {
         console.error(err);
@@ -70,16 +69,20 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    if (!roll_no.trim()) {
+      toast.error('Please enter a valid Student Roll No.');
+      return;
+    }
     if (!name.trim()) {
-      toast.error('Please enter a valid name.');
+      toast.error('Please enter a valid Student Name.');
       return;
     }
 
     setLoading(true);
 
     try {
-      if(!videoRef.current || videoRef.current.paused) {
-          throw new Error("Video feed is not active");
+      if (!videoRef.current || videoRef.current.paused) {
+        throw new Error("Video feed is not active");
       }
 
       const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
@@ -95,9 +98,9 @@ export default function Register() {
       }
 
       const faceDescriptor = Array.from(detection.descriptor);
-      
-      await registerEmployee({roll_no, name, faceDescriptor });
-      
+
+      await registerEmployee({ roll_no, name, faceDescriptor });
+
       toast.success(`Identity enrolled: ${name}`);
       setRoll_no('');
       setName('');
@@ -110,18 +113,18 @@ export default function Register() {
   };
 
   return (
-    <Box sx={{ maxWidth: 650, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 650, mx: 'auto', width: '80%' }}>
       <Card>
         {/* Header decoration */}
         <Box sx={{ height: 4, background: 'linear-gradient(90deg, #6366f1, #a855f7, #ec4899)' }} />
-        
+
         <CardContent sx={{ p: { xs: 3, sm: 5 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-            <Box sx={{ 
-              bgcolor: 'primary.main', 
-              color: 'white', 
-              p: 1.5, 
-              borderRadius: 2, 
+            <Box sx={{
+              bgcolor: 'primary.main',
+              color: 'white',
+              p: 1.5,
+              borderRadius: 2,
               mr: 2,
               display: 'flex',
               boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)'
@@ -138,10 +141,10 @@ export default function Register() {
             </Box>
           </Box>
 
-          <Box sx={{ 
-            position: 'relative', 
-            borderRadius: 3, 
-            overflow: 'hidden', 
+          <Box sx={{
+            position: 'relative',
+            borderRadius: 3,
+            overflow: 'hidden',
             bgcolor: 'background.default',
             aspectRatio: '4/3',
             mb: 4,
@@ -153,17 +156,17 @@ export default function Register() {
           }}>
             {!modelsLoaded && !errorMsg && (
               <Box sx={{ position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 10 }}>
-                 <CircularProgress size={48} thickness={4} sx={{ mb: 2 }} />
-                 <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 2 }}>
-                   Booting AI Core...
-                 </Typography>
+                <CircularProgress size={48} thickness={4} sx={{ mb: 2 }} />
+                <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 2 }}>
+                  Booting AI Core...
+                </Typography>
               </Box>
             )}
 
             {errorMsg && (
-                <Box sx={{ position: 'absolute', zIndex: 10, px: 3, width: '100%' }}>
-                   <Alert severity="error" variant="filled">{errorMsg}</Alert>
-                </Box>
+              <Box sx={{ position: 'absolute', zIndex: 10, px: 3, width: '100%' }}>
+                <Alert severity="error" variant="filled">{errorMsg}</Alert>
+              </Box>
             )}
 
             <video
@@ -180,7 +183,7 @@ export default function Register() {
                 transition: 'opacity 0.8s ease-in'
               }}
             />
-            
+
             {/* Viewfinder brackets overlay */}
             <Box sx={{ position: 'absolute', top: 16, left: 16, width: 40, height: 40, borderTop: 2, borderLeft: 2, borderColor: 'primary.main', borderTopLeftRadius: 12, opacity: 0.5, pointerEvents: 'none' }} />
             <Box sx={{ position: 'absolute', top: 16, right: 16, width: 40, height: 40, borderTop: 2, borderRight: 2, borderColor: 'primary.main', borderTopRightRadius: 12, opacity: 0.5, pointerEvents: 'none' }} />
@@ -189,8 +192,8 @@ export default function Register() {
           </Box>
 
           <form onSubmit={handleRegister}>
-            <Stack spacing={3}>
-             <TextField
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <TextField
                 fullWidth
                 label="Student RollNo"
                 variant="outlined"
@@ -218,15 +221,21 @@ export default function Register() {
               <Button
                 type="submit"
                 variant="contained"
-                color="primary"
                 size="large"
                 disabled={loading || !modelsLoaded || !!errorMsg}
                 startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <AutoAwesomeIcon />}
-                sx={{ py: 1.8, fontSize: '1.1rem' }}
+                sx={{
+                  py: 1.8,
+                  fontSize: '1.1rem',
+                  background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #4f46e5 0%, #9333ea 100%)',
+                  }
+                }}
               >
                 {loading ? 'Extracting Biometrics...' : 'Register Identity'}
               </Button>
-            </Stack>
+            </Box>
           </form>
         </CardContent>
       </Card>
